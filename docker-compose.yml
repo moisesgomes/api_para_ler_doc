@@ -1,0 +1,53 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: deepdoc-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: ${APP_NAME:-DeepDoc OCR API}
+      APP_VERSION: ${APP_VERSION:-0.5.0}
+      PORT: 8000
+      MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-20}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-deepseek-r1:1.5b}
+      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-300000}
+      OCR_LANGS: ${OCR_LANGS:-por+eng}
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: deepdoc-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  ollama-pull:
+    image: curlimages/curl:8.8.0
+    container_name: deepdoc-ollama-pull
+    restart: "no"
+    environment:
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-deepseek-r1:1.5b}
+    depends_on:
+      - ollama
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        echo "Aguardando Ollama em http://ollama:11434 ..."
+        until curl -fsS http://ollama:11434/api/tags >/dev/null; do sleep 2; done
+        echo "Baixando modelo $${OLLAMA_MODEL} ..."
+        curl -fsS http://ollama:11434/api/pull \
+          -H "Content-Type: application/json" \
+          -d "{\"name\":\"$${OLLAMA_MODEL}\"}" >/dev/null
+        echo "Modelo pronto: $${OLLAMA_MODEL}"
+
+volumes:
+  ollama_data:

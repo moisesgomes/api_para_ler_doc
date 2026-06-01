@@ -1,0 +1,25 @@
+{
+  "name": "deep_doc",
+  "version": "0.5.0",
+  "description": "OCR API + Web UI em Node.js com DeepSeek local via Ollama",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.17",
+    "cors": "^2.8.5",
+    "deep_doc": "file:",
+    "dotenv": "^16.5.0",
+    "express": "^4.21.2",
+    "multer": "^2.0.2",
+    "pdf-parse": "^1.1.1",
+    "pdf-to-png-converter": "^4.0.0",
+    "tesseract.js": "^6.0.1"
+  }
+}

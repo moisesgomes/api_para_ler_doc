@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DeepDoc OCR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="noise-layer" aria-hidden="true"></div>
+    <main class="shell">
+      <header class="hero">
+        <p class="chip">OCR + API + DeepSeek local</p>
+        <h1>DeepDoc</h1>
+        <p class="subtitle">
+          Extraia texto de PDF/imagem e analise com o modelo local via Ollama.
+        </p>
+      </header>
+
+      <section class="panel input-panel">
+        <div class="panel-header">
+          <h2>Entrada</h2>
+          <span id="healthBadge" class="badge warning">checando API...</span>
+        </div>
+
+        <form id="processForm">
+          <label for="fileInput">Arquivos (PDF, PNG, JPG, WEBP, ZIP)</label>
+          <input id="fileInput" name="files" type="file" required multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.tiff,.tif,.zip" />
+          <p class="hint" id="fileHint">Selecione um ou mais arquivos, ou um ZIP com vários documentos.</p>
+
+          <label for="documentTypeInput">Tipo documental (opcional)</label>
+          <select id="documentTypeInput" name="document_type">
+            <option value="">Livre (instrucao manual)</option>
+            <option value="dta">DTA - Declaracao de Transito Aduaneiro</option>
+            <option value="di">DI - Declaracao de Importacao</option>
+          </select>
+          <p class="hint">Selecione DTA ou DI para extracao estruturada em JSON.</p>
+
+          <label for="modelInput">Modelo no Ollama (opcional)</label>
+          <input
+            id="modelInput"
+            name="model"
+            type="text"
+            placeholder="deepseek-r1:1.5b"
+          />
+
+          <div class="actions">
+            <button type="button" id="ocrOnlyButton" class="ghost-btn">Rodar so OCR</button>
+            <button type="submit" id="processButton" class="solid-btn">Rodar OCR + IA</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel output-panel">
+        <div class="panel-header">
+          <h2>Saida</h2>
+          <span id="metaLine" class="meta">Aguardando processamento</span>
+        </div>
+
+        <article class="result-block">
+          <h3>Texto OCR</h3>
+          <pre id="ocrOutput" class="output">Nenhum resultado ainda.</pre>
+        </article>
+
+        <article class="result-block">
+          <h3>JSON estruturado (DTA/DI)</h3>
+          <pre id="jsonOutput" class="output">Nenhum resultado ainda.</pre>
+        </article>
+
+        <article class="result-block">
+          <h3>Resposta do modelo</h3>
+          <pre id="analysisOutput" class="output">Nenhum resultado ainda.</pre>
+        </article>
+      </section>
+    </main>
+
+    <template id="toastTemplate">
+      <div class="toast"></div>
+    </template>
+
+    <script src="/static/app.js?v=20260601b" defer></script>
+
+    <!-- Modal de Validação -->
+    <div id="validationOverlay" class="val-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="valTitle">
+      <div class="val-modal">
+
+        <div class="val-header">
+          <div>
+            <h2 id="valTitle">Validação de Dados Extraídos</h2>
+            <p id="valSubtitle" class="val-subtitle"></p>
+          </div>
+          <div class="val-header-actions">
+            <button id="toggleValidBtn" class="ghost-btn small-btn">Ocultar Campos Válidos</button>
+            <button id="closeValBtn" class="ghost-btn small-btn" aria-label="Fechar">✕</button>
+          </div>
+        </div>
+
+        <div id="valStats" class="val-stats"></div>
+
+        <div id="valBody" class="val-body"></div>
+
+        <div class="val-footer">
+          <button id="cancelValBtn" class="ghost-btn">Cancelar</button>
+          <button id="saveCorrectionsBtn" class="solid-btn">Salvar Correções</button>
+        </div>
+
+      </div>
+    </div>
+  </body>
+</html>
