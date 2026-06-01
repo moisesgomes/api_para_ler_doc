@@ -1,0 +1,15 @@
+services:
+  marker-ocr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: marker-ocr
+    ports:
+      - "8000:8000"
+    environment:
+      - TORCH_DEVICE=cpu
+    volumes:
+      - ./uploads:/app/uploads
+      - ./cache/huggingface:/root/.cache/huggingface
+      - ./cache/datalab:/root/.cache/datalab
+    restart: unless-stopped
